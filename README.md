@@ -1,32 +1,47 @@
 # Web3e Crypto Payments for WHMCS
 
-WHMCS payment gateway module for the **Web3e** crypto gateway (hosted checkout + signed IPN).
+Accept USDT and other crypto in **WHMCS** via the Web3e gateway — hosted checkout + signed IPN.
+Built on [`web3e/crypto-gateway-php`](https://github.com/web3e-cc/crypto-gateway-php).
 
-> **Scaffold stub.** The SDK (`web3e/crypto-gateway-php`) and the WooCommerce reference are the
-> template; this module follows the same 4-step shape (settings → create invoice → redirect → verify IPN).
+## How it works
 
-## Target layout
+1. On an invoice, the module calls `POST /invoices` and renders a **Pay with crypto** button to the
+   returned `checkout_url` (a stable idempotency key keeps re-renders from minting duplicate invoices).
+2. When the payment is credited, Web3e POSTs a **signed** IPN to `callback/web3e.php`.
+3. The callback verifies the `Webhook-Signature`, then records the payment with `addInvoicePayment()`
+   (idempotent via `checkCbTransID`).
 
-WHMCS gateway modules are two files dropped into the WHMCS install:
+## Install
+
+Copy the module into your WHMCS install:
 
 ```
-modules/gateways/
-  web3e.php                 # _config() settings + _link() → create invoice, redirect to checkout_url
-  callback/
-    web3e.php               # IPN endpoint: verify Webhook-Signature, then addInvoicePayment()
-lib/                        # vendored web3e/crypto-gateway-php (bin/sync-sdk.sh)
+modules/gateways/web3e.php
+modules/gateways/web3e/lib/…              # bundled SDK
+modules/gateways/callback/web3e.php
 ```
 
-## Integration points
+Or from this repo: run `bin/sync-sdk.sh` to vendor the SDK, then copy `modules/` into your WHMCS root.
 
-- `web3e_config()` — module name + fields: API base URL, API key (public id), API secret, webhook secret.
-- `web3e_link($params)` — call `Client::createInvoice()` with `order_id = $params['invoiceid']`, then
-  render a "Pay with crypto" button linking to `checkout_url`.
-- `callback/web3e.php` — read the raw body + `Webhook-Id`/`Webhook-Signature`, verify with
-  `WebhookVerifier`, then on `credited`/`overpaid` call `addInvoicePayment()` (idempotent via WHMCS
-  `checkCbTransID`), and `logTransaction()`.
+## Configure (Setup → Payments → Payment Gateways → Web3e Crypto Payments)
 
-## Notes
+| Field | Value |
+|---|---|
+| API Base URL | `https://api.web3e.cc` |
+| API Key (public id) | `gwk_…` from your Web3e dashboard |
+| API Secret | the matching secret |
+| Webhook Secret | the IPN signing secret from your dashboard |
 
-- Bundle the SDK (no Composer assumption on the WHMCS host) — copy `crypto-gateway-php/src` into `lib/`.
-- License: MIT (WHMCS modules are not bound by GPL like WordPress.org).
+Then set the IPN endpoint in your Web3e dashboard to:
+`https://YOUR-WHMCS/modules/gateways/callback/web3e.php`
+
+## Develop
+
+```bash
+composer install     # pulls web3e/crypto-gateway-php
+bin/sync-sdk.sh      # vendors the SDK into modules/gateways/web3e/lib/
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
