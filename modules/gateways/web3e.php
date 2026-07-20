@@ -3,7 +3,7 @@
  * Web3e Crypto Payments — WHMCS payment gateway module.
  *
  * A third-party (redirect) gateway: at pay time it creates a hosted-checkout invoice via the Web3e
- * API and renders a "Pay with crypto" button to the checkout_url. Settlement is confirmed by the
+ * API and renders a "Pay with crypto" button to the checkoutUrl. Settlement is confirmed by the
  * signed IPN handled in callback/web3e.php.
  *
  * @package Web3e\WHMCS
@@ -89,14 +89,14 @@ function web3e_link($params)
         $client = new Client($params['publicId'], $params['apiSecret'], $params['apiBase']);
         $invoice = $client->createInvoice(
             [
-                'order_id' => (string) $params['invoiceid'],
-                'order_amount' => (string) $params['amount'],
-                'order_currency' => $params['currency'],
-                'order_description' => 'Invoice #' . $params['invoiceid'],
-                'success_url' => $params['returnurl'],
-                'cancel_url' => $params['returnurl'],
-                'callback_url' => $callbackUrl,
-                'buyer_email' => isset($params['clientdetails']['email']) ? $params['clientdetails']['email'] : '',
+                'orderId' => (string) $params['invoiceid'],
+                'orderAmount' => (string) $params['amount'],
+                'orderCurrency' => $params['currency'],
+                'orderDescription' => 'Invoice #' . $params['invoiceid'],
+                'successUrl' => $params['returnurl'],
+                'cancelUrl' => $params['returnurl'],
+                'callbackUrl' => $callbackUrl,
+                'buyerEmail' => isset($params['clientdetails']['email']) ? $params['clientdetails']['email'] : '',
             ],
             'whmcs-' . $params['invoiceid']
         );
@@ -104,11 +104,11 @@ function web3e_link($params)
         return '<p style="color:#c0392b">Web3e: ' . htmlspecialchars($e->getMessage()) . '</p>';
     }
 
-    if (empty($invoice['checkout_url'])) {
+    if (empty($invoice['checkoutUrl'])) {
         return '<p style="color:#c0392b">Web3e: no checkout URL returned.</p>';
     }
 
-    $url = htmlspecialchars($invoice['checkout_url']);
+    $url = htmlspecialchars($invoice['checkoutUrl']);
     $label = htmlspecialchars(!empty($params['langpaynow']) ? $params['langpaynow'] : 'Pay with crypto');
 
     return '<a href="' . $url . '" class="btn btn-primary">' . $label . '</a>';

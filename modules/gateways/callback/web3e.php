@@ -36,12 +36,12 @@ if (!$verifier->verify((string) $raw, $webhookId, $signature)) {
 
 $event = json_decode((string) $raw, true);
 $payment = isset($event['payment']) && is_array($event['payment']) ? $event['payment'] : [];
-$invoiceId = isset($payment['merchant_order_id']) ? $payment['merchant_order_id'] : null;
+$invoiceId = isset($payment['merchantOrderId']) ? $payment['merchantOrderId'] : null;
 $status = isset($payment['status']) ? $payment['status'] : '';
 $transId = isset($payment['id']) ? $payment['id'] : '';
-$amount = isset($payment['accounting_amount']) && $payment['accounting_amount'] !== ''
-    ? $payment['accounting_amount']
-    : (isset($payment['order_amount']) ? $payment['order_amount'] : '0');
+$amount = isset($payment['accountingAmount']) && $payment['accountingAmount'] !== ''
+    ? $payment['accountingAmount']
+    : (isset($payment['orderAmount']) ? $payment['orderAmount'] : '0');
 
 // Only a credited (or overpaid) payment settles the invoice. Redeliveries are idempotent:
 // checkCbTransID() aborts on a transaction id already recorded.
