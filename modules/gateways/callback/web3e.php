@@ -24,8 +24,8 @@ if (!$gatewayParams['type']) {
 }
 
 $raw = file_get_contents('php://input');
-$webhookId = isset($_SERVER['HTTP_WEBHOOK_ID']) ? $_SERVER['HTTP_WEBHOOK_ID'] : '';
-$signature = isset($_SERVER['HTTP_WEBHOOK_SIGNATURE']) ? $_SERVER['HTTP_WEBHOOK_SIGNATURE'] : '';
+$webhookId = isset($_SERVER['HTTP_SM_WEBHOOK_ID']) ? $_SERVER['HTTP_SM_WEBHOOK_ID'] : '';
+$signature = isset($_SERVER['HTTP_SM_WEBHOOK_SIGNATURE']) ? $_SERVER['HTTP_SM_WEBHOOK_SIGNATURE'] : '';
 
 $verifier = new WebhookVerifier($gatewayParams['webhookSecret']);
 if (!$verifier->verify((string) $raw, $webhookId, $signature)) {
