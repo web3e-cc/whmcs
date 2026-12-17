@@ -39,9 +39,8 @@ $payment = isset($event['payment']) && is_array($event['payment']) ? $event['pay
 $invoiceId = isset($payment['merchantOrderId']) ? $payment['merchantOrderId'] : null;
 $status = isset($payment['status']) ? $payment['status'] : '';
 $transId = isset($payment['id']) ? $payment['id'] : '';
-$amount = isset($payment['accountingAmount']) && $payment['accountingAmount'] !== ''
-    ? $payment['accountingAmount']
-    : (isset($payment['orderAmount']) ? $payment['orderAmount'] : '0');
+// orderAmount is in the invoice currency; accountingAmount is the merchant's accounting currency.
+$amount = isset($payment['orderAmount']) ? $payment['orderAmount'] : '0';
 
 // Only a credited (or overpaid) payment settles the invoice. Redeliveries are idempotent:
 // checkCbTransID() aborts on a transaction id already recorded.
